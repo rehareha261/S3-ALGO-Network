@@ -1,94 +1,76 @@
 import pickle
-
+import logging
+from datetime import datetime
 import networkx as nx
 from matplotlib import pyplot as plt
-
 
 class Network:
     def __init__(self):
         self.computers = nx.Graph()
+        self.logger = logging.getLogger('NetworkLogger')
+        self.setup_logger()
+
+    def setup_logger(self):
+        handler = logging.FileHandler('network_changes.log')
+        formatter = logging.Formatter('%(asctime)s - %(message)s')
+        handler.setFormatter(formatter)
+        self.logger.addHandler(handler)
+        self.logger.setLevel(logging.INFO)
+
+    def log_action(self, action_description):
+        self.logger.info(action_description)
 
     def add_computer(self, computer):
         self.computers.add_node(computer)
+        self.log_action(f"Added computer: {computer}")
 
     def add_link(self, computer1, computer2, time):
         self.computers.add_edge(computer1, computer2, time=time)
+        self.log_action(f"Added link between {computer1} and {computer2} with time {time}")
 
     def remove_link(self, computer1, computer2):
         try:
             self.computers.remove_edge(computer1, computer2)
-        except nx.NetworkXError:
-            raise ValueError("⚠️ Il n'y a pas de lien direct entre ces deux ordinateurs")
+            self.log_action(f"Removed link between {computer1} and {computer2}")
+        except nx.NetworkXError as e:
+            self.log_action(f"Failed to remove link between {computer1} and {computer2}: {e}")
 
-    def draw(self):
-        print(self.computers)
+    def remove_computer(self, computer):
+        try:
+            self.computers.remove_node(computer)
+            self.log_action(f"Removed computer: {computer}")
+        except nx.NetworkXError as e:
+            self.log_action(f"Failed to remove computer {computer}: {e}")
 
-        plt.figure(figsize=(10, 8))
+    def get_network_statistics(self):
+        num_computers = len(self.computers.nodes)
+        num_connections = len(self.computers.edges)
+        most_connected_server = self.get_most_connected_server()
+        avg_travel_time = self.get_average_travel_time()
 
-        pos = nx.spring_layout(self.computers, scale=10)
-        edge_labels = nx.get_edge_attributes(self.computers, 'time')
+        return {
+            'Total Servers': num_computers,
+            'Total Connections': num_connections,
+            'Most Connected Server': most_connected_server,
+            'Average Travel Time': avg_travel_time
+        }
 
-        nx.draw_networkx_nodes(self.computers, pos, node_color='lightblue', node_size=1200)
-        nx.draw_networkx_edges(self.computers, pos)
-        bbox = dict(facecolor='white', edgecolor='black', boxstyle='round,pad=0.5')
-        nx.draw_networkx_labels(self.computers, pos, font_size=7, bbox=bbox)
-        nx.draw_networkx_edge_labels(self.computers, pos, edge_labels=edge_labels)
+    def get_most_connected_server(self):
+        if not self.computers:
+            return None
+        max_connections = 0
+        most_connected = None
+        for node in self.computers.nodes:
+            connections = len(self.computers[node])
+            if connections > max_connections:
+                max_connections = connections
+                most_connected = node
+        return most_connected
 
-        plt.axis('off')
-
-        plt.tight_layout()  # Adjust spacing between elements
-        plt.show()
-
-    def save(self, filename):
-        with open(f'./network/{filename}', 'wb') as file:
-            pickle.dump(self, file)
-
-    @staticmethod
-    def load(filename):
-        with open(f'./network/{filename}', 'rb') as file:
-            return pickle.load(file)
-
-    def find_page_from(self, source, page):
-        distances = {}
-        previous = {}
-
-        for computer in self.computers:
-            distances[computer] = float('inf')
-            previous[computer] = None
-
-        distances[source] = 0
-        process_tab = [source]
-        visited = []
-        have_the_page = []
-
-        while process_tab:
-            current = min(process_tab, key=lambda x: distances[x])
-            process_tab.remove(current)
-            visited.append(current)
-
-            if current.get_page(page):
-                have_the_page.append(current)
-
-            for adj, value in self.computers.adj.get(current).items():
-                if adj not in visited:
-                    process_tab.append(adj)
-                    temp = distances[current] + value['time']
-                    if temp < distances[adj]:
-                        distances[adj] = temp
-                        previous[adj] = current
-
-        path = []
-        destination = min(have_the_page, key=lambda x: distances[x]) if have_the_page else None
-        distance = distances.get(destination)
-        while destination:
-            path.append((destination, f"{distances[destination]}"))
-            destination = previous[destination]
-        path.reverse()
-
-        return [path, distance]
-
-    def get_computer_by_ip(self, ip):
-        for computer in self.computers:
-            if computer.ip == ip:
-                return computer
-        return None
+    def get_average_travel_time(self):
+        total_time = 0
+        edge_count = 0
+        for _, _, data in self.computers.edges(data=True):
+            total_time += data.get('time', 0)
+            edge_count += 1
+        return total_time / edge_count if edge_count else 0
