@@ -1,12 +1,18 @@
-def valid_ip(ip):
+import csv
+from computer import Computer
+
+def import_servers_from_csv(csv_file_path):
+    servers = []
     try:
-        ips = str(ip).split('.')
-        if len(ips) != 4:
-            raise
-        for elem in ips:
-            if str(elem) == '' or len(str(elem)) > 3:
-                raise
-            float(elem)
-        return ip
-    except Exception:
-        raise ValueError(f"({ip}) n'est pas une adresse ipv4 valide")
+        with open(csv_file_path, 'r') as csvfile:
+            reader = csv.DictReader(csvfile)
+            for row in reader:
+                ip = row.get('ip')
+                name = row.get('name')
+                computer_type = row.get('type', 'server')
+                server = Computer(ip, name, computer_type)
+                servers.append(server)
+        return servers
+    except Exception as e:
+        print(f"Error reading CSV file: {e}")
+        return []
