@@ -1,34 +1,9 @@
-# Overview 🔮
+# Network Management System
 
-Implementation of Dijkstra's algorithm with a network connection for retrieving the shortest path to a web server.
+Ce projet gère un réseau d'ordinateurs et permet diverses opérations telles que l'ajout, la suppression de connexions, et maintenant le calcul du nombre de sauts entre deux ordinateurs dans le réseau.
 
+## Fonctionnalité de calcul des sauts
 
-https://github.com/mendrika261/S3-ALGO-Network/assets/97053149/7b2a5d7c-924e-4afa-a16e-fa95ca48424c
+La méthode `calculate_hops(start_computer, end_computer)` est utilisée pour calculer le nombre de sauts (hops) entre deux ordinateurs du réseau. Elle utilise la bibliothèque `networkx` pour déterminer le plus court chemin entre deux nœuds et renvoie le nombre de liens (hops) qui doivent être traversés.
 
-
-
-## Functionality 🛠️
-- Draw graph of the network
-![graph.png](screenshoot/graph.png)
-- Find the shortest path from a server to a web server
-- Signaling malfunctioning connections
-- Add new connections to the network
-- Add a server
-
-## How to use ℹ️
-- Create a virtual environment
-```bash
-python3 -m venv venv
-```
-- Activate the virtual environment
-```bash
-source venv/bin/activate
-```
-- Install the requirements
-```bash
-pip install -r requirements.txt
-```
-- Run the program
-```bash
-python3 main.py
-```
+### Exemple d'utilisation
