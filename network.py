@@ -1,8 +1,7 @@
 import pickle
-
 import networkx as nx
 from matplotlib import pyplot as plt
-
+from datetime import datetime
 
 class Network:
     def __init__(self):
@@ -10,85 +9,38 @@ class Network:
 
     def add_computer(self, computer):
         self.computers.add_node(computer)
+        self._log_action(f"Added computer {computer.ip}")
 
     def add_link(self, computer1, computer2, time):
         self.computers.add_edge(computer1, computer2, time=time)
+        self._log_action(f"Added link between {computer1.ip} and {computer2.ip}")
 
     def remove_link(self, computer1, computer2):
         try:
             self.computers.remove_edge(computer1, computer2)
+            self._log_action(f"Removed link between {computer1.ip} and {computer2.ip}")
         except nx.NetworkXError:
-            raise ValueError("⚠️ Il n'y a pas de lien direct entre ces deux ordinateurs")
+            pass
 
-    def draw(self):
-        print(self.computers)
+    def remove_server(self, computer):
+        if computer in self.computers:
+            self.computers.remove_node(computer)
+            self._log_action(f"Removed server {computer.ip}")
 
-        plt.figure(figsize=(10, 8))
+    def _log_action(self, action):
+        with open("network_log.txt", "a") as log_file:
+            log_file.write(f"{datetime.now()}: {action}\n")
 
-        pos = nx.spring_layout(self.computers, scale=10)
-        edge_labels = nx.get_edge_attributes(self.computers, 'time')
+    def save_network(self, filename):
+        with open(filename, 'wb') as f:
+            pickle.dump(self.computers, f)
+        self._log_action(f"Network saved to {filename}")
 
-        nx.draw_networkx_nodes(self.computers, pos, node_color='lightblue', node_size=1200)
-        nx.draw_networkx_edges(self.computers, pos)
-        bbox = dict(facecolor='white', edgecolor='black', boxstyle='round,pad=0.5')
-        nx.draw_networkx_labels(self.computers, pos, font_size=7, bbox=bbox)
-        nx.draw_networkx_edge_labels(self.computers, pos, edge_labels=edge_labels)
+    def load_network(self, filename):
+        with open(filename, 'rb') as f:
+            self.computers = pickle.load(f)
+        self._log_action(f"Network loaded from {filename}")
 
-        plt.axis('off')
-
-        plt.tight_layout()  # Adjust spacing between elements
+    def display_network(self):
+        nx.draw(self.computers, with_labels=True)
         plt.show()
-
-    def save(self, filename):
-        with open(f'./network/{filename}', 'wb') as file:
-            pickle.dump(self, file)
-
-    @staticmethod
-    def load(filename):
-        with open(f'./network/{filename}', 'rb') as file:
-            return pickle.load(file)
-
-    def find_page_from(self, source, page):
-        distances = {}
-        previous = {}
-
-        for computer in self.computers:
-            distances[computer] = float('inf')
-            previous[computer] = None
-
-        distances[source] = 0
-        process_tab = [source]
-        visited = []
-        have_the_page = []
-
-        while process_tab:
-            current = min(process_tab, key=lambda x: distances[x])
-            process_tab.remove(current)
-            visited.append(current)
-
-            if current.get_page(page):
-                have_the_page.append(current)
-
-            for adj, value in self.computers.adj.get(current).items():
-                if adj not in visited:
-                    process_tab.append(adj)
-                    temp = distances[current] + value['time']
-                    if temp < distances[adj]:
-                        distances[adj] = temp
-                        previous[adj] = current
-
-        path = []
-        destination = min(have_the_page, key=lambda x: distances[x]) if have_the_page else None
-        distance = distances.get(destination)
-        while destination:
-            path.append((destination, f"{distances[destination]}"))
-            destination = previous[destination]
-        path.reverse()
-
-        return [path, distance]
-
-    def get_computer_by_ip(self, ip):
-        for computer in self.computers:
-            if computer.ip == ip:
-                return computer
-        return None

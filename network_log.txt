@@ -1,0 +1,20 @@
+2025-11-27 17:26:27.030152: Added computer 192.168.1.1
+2025-11-27 17:26:27.030634: Added computer 192.168.1.1
+2025-11-27 17:26:27.030673: Added computer 192.168.1.2
+2025-11-27 17:26:27.030737: Added link between 192.168.1.1 and 192.168.1.2
+2025-11-27 17:26:27.031187: Added computer 192.168.1.1
+2025-11-27 17:26:27.031226: Added computer 192.168.1.2
+2025-11-27 17:26:27.031278: Added link between 192.168.1.1 and 192.168.1.2
+2025-11-27 17:26:27.031321: Removed link between 192.168.1.1 and 192.168.1.2
+2025-11-27 17:26:27.031687: Added computer 192.168.1.1
+2025-11-27 17:26:27.031719: Added computer 192.168.1.2
+2025-11-27 17:26:27.032065: Added computer 192.168.1.1
+2025-11-27 17:26:27.032101: Added computer 192.168.1.2
+2025-11-27 17:26:27.032135: Added link between 192.168.1.1 and 192.168.1.2
+2025-11-27 17:26:27.032167: Removed server 192.168.1.1
+2025-11-27 17:26:27.035492: Added computer 192.168.1.1
+2025-11-27 17:26:27.035640: Network saved to /private/var/folders/bv/3lkzxqps10b1h3wh0mb1tg0w0000gn/T/pytest-of-rehareharanaivo/pytest-2/test_save_network0/network.pkl
+2025-11-27 17:26:27.036261: Added computer 192.168.1.1
+2025-11-27 17:26:27.036414: Network saved to /private/var/folders/bv/3lkzxqps10b1h3wh0mb1tg0w0000gn/T/pytest-of-rehareharanaivo/pytest-2/test_load_network0/network.pkl
+2025-11-27 17:26:27.036482: Network loaded from /private/var/folders/bv/3lkzxqps10b1h3wh0mb1tg0w0000gn/T/pytest-of-rehareharanaivo/pytest-2/test_load_network0/network.pkl
+2025-11-27 17:26:27.065384: Added computer 192.168.1.1
