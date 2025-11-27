@@ -1,34 +1,12 @@
-# Overview 🔮
+# Notification des Connexions Lentes
 
-Implementation of Dijkstra's algorithm with a network connection for retrieving the shortest path to a web server.
+Ce projet inclut maintenant une fonctionnalité pour détecter et notifier les connexions lentes. Les seuils de latence sont définis pour identifier les connexions lentes, et l'utilisateur reçoit des notifications colorées (rouge, orange, vert) en fonction du temps de latence.
 
+## Seuils de Latence
+- **Vert**: Temps de latence inférieur à 100ms
+- **Orange**: Temps de latence entre 100ms et 200ms
+- **Rouge**: Temps de latence supérieur à 200ms
 
-https://github.com/mendrika261/S3-ALGO-Network/assets/97053149/7b2a5d7c-924e-4afa-a16e-fa95ca48424c
+Ces notifications permettent aux utilisateurs de surveiller efficacement l'état des connexions dans le réseau.
 
-
-
-## Functionality 🛠️
-- Draw graph of the network
-![graph.png](screenshoot/graph.png)
-- Find the shortest path from a server to a web server
-- Signaling malfunctioning connections
-- Add new connections to the network
-- Add a server
-
-## How to use ℹ️
-- Create a virtual environment
-```bash
-python3 -m venv venv
-```
-- Activate the virtual environment
-```bash
-source venv/bin/activate
-```
-- Install the requirements
-```bash
-pip install -r requirements.txt
-```
-- Run the program
-```bash
-python3 main.py
-```
+Assurez-vous que votre environnement est correctement configuré pour recevoir et afficher les notifications.
