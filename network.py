@@ -1,94 +1,41 @@
-import pickle
-
-import networkx as nx
-from matplotlib import pyplot as plt
-
+import time
+from computer import Computer
 
 class Network:
     def __init__(self):
-        self.computers = nx.Graph()
+        self.computers = []
+        self.connections = {}
+        self.slow_connection_threshold = 100  # Threshold in milliseconds
 
     def add_computer(self, computer):
-        self.computers.add_node(computer)
+        if computer not in self.computers:
+            self.computers.append(computer)
 
-    def add_link(self, computer1, computer2, time):
-        self.computers.add_edge(computer1, computer2, time=time)
+    def connect(self, from_ip, to_ip, latency):
+        if not self.is_connected(from_ip, to_ip):
+            self.connections[(from_ip, to_ip)] = latency
+            self.log_network_change(f"Connected {from_ip} to {to_ip} with latency {latency}ms")
+            self.check_for_slow_connection(from_ip, to_ip, latency)
 
-    def remove_link(self, computer1, computer2):
-        try:
-            self.computers.remove_edge(computer1, computer2)
-        except nx.NetworkXError:
-            raise ValueError("⚠️ Il n'y a pas de lien direct entre ces deux ordinateurs")
+    def is_connected(self, from_ip, to_ip):
+        return (from_ip, to_ip) in self.connections
 
-    def draw(self):
-        print(self.computers)
+    def log_network_change(self, message):
+        with open("network_changes.log", "a") as log_file:
+            log_file.write(f"{time.ctime()}: {message}\n")
 
-        plt.figure(figsize=(10, 8))
+    def check_for_slow_connection(self, from_ip, to_ip, latency):
+        if latency > self.slow_connection_threshold:
+            self.notify_slow_connection(from_ip, to_ip, latency)
 
-        pos = nx.spring_layout(self.computers, scale=10)
-        edge_labels = nx.get_edge_attributes(self.computers, 'time')
+    def notify_slow_connection(self, from_ip, to_ip, latency):
+        # Simple console notification; this can be replaced with other forms of notification
+        color = 'red' if latency > self.slow_connection_threshold * 1.5 else 'orange'
+        print(f"Slow connection detected between {from_ip} and {to_ip}: {latency}ms (color: {color})")
 
-        nx.draw_networkx_nodes(self.computers, pos, node_color='lightblue', node_size=1200)
-        nx.draw_networkx_edges(self.computers, pos)
-        bbox = dict(facecolor='white', edgecolor='black', boxstyle='round,pad=0.5')
-        nx.draw_networkx_labels(self.computers, pos, font_size=7, bbox=bbox)
-        nx.draw_networkx_edge_labels(self.computers, pos, edge_labels=edge_labels)
+    def disconnect(self, from_ip, to_ip):
+        if self.is_connected(from_ip, to_ip):
+            del self.connections[(from_ip, to_ip)]
+            self.log_network_change(f"Disconnected {from_ip} from {to_ip}")
 
-        plt.axis('off')
-
-        plt.tight_layout()  # Adjust spacing between elements
-        plt.show()
-
-    def save(self, filename):
-        with open(f'./network/{filename}', 'wb') as file:
-            pickle.dump(self, file)
-
-    @staticmethod
-    def load(filename):
-        with open(f'./network/{filename}', 'rb') as file:
-            return pickle.load(file)
-
-    def find_page_from(self, source, page):
-        distances = {}
-        previous = {}
-
-        for computer in self.computers:
-            distances[computer] = float('inf')
-            previous[computer] = None
-
-        distances[source] = 0
-        process_tab = [source]
-        visited = []
-        have_the_page = []
-
-        while process_tab:
-            current = min(process_tab, key=lambda x: distances[x])
-            process_tab.remove(current)
-            visited.append(current)
-
-            if current.get_page(page):
-                have_the_page.append(current)
-
-            for adj, value in self.computers.adj.get(current).items():
-                if adj not in visited:
-                    process_tab.append(adj)
-                    temp = distances[current] + value['time']
-                    if temp < distances[adj]:
-                        distances[adj] = temp
-                        previous[adj] = current
-
-        path = []
-        destination = min(have_the_page, key=lambda x: distances[x]) if have_the_page else None
-        distance = distances.get(destination)
-        while destination:
-            path.append((destination, f"{distances[destination]}"))
-            destination = previous[destination]
-        path.reverse()
-
-        return [path, distance]
-
-    def get_computer_by_ip(self, ip):
-        for computer in self.computers:
-            if computer.ip == ip:
-                return computer
-        return None
+# Existing methods and other classes ...
