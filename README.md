@@ -1,34 +1,31 @@
-# Overview 🔮
+# Détection et Routage Alternatif en cas de Panne
 
-Implementation of Dijkstra's algorithm with a network connection for retrieving the shortest path to a web server.
+## Vue d'ensemble de l'architecture
 
+Le système est conçu pour gérer automatiquement les pannes de serveur ou de connexion en réacheminant le trafic via des chemins alternatifs lorsqu'une panne est détectée.
 
-https://github.com/mendrika261/S3-ALGO-Network/assets/97053149/7b2a5d7c-924e-4afa-a16e-fa95ca48424c
+### Architecture basique
+- **Écouteurs d'événements**: Capturent les événements de panne.
+- **Gestionnaires de reroutage**: Réagissent aux événements pour recalculer et appliquer les nouveaux chemins.
 
+### Composants clés
 
+1. **Détection de pannes**
+   - Surveillance continue des serveurs et des connexions.
+   - Identification et génération d'événements lors de la détection d'une panne.
 
-## Functionality 🛠️
-- Draw graph of the network
-![graph.png](screenshoot/graph.png)
-- Find the shortest path from a server to a web server
-- Signaling malfunctioning connections
-- Add new connections to the network
-- Add a server
+2. **Reroutage dynamique**
+   - Evaluation des chemins alternatifs.
+   - Mise à jour instantanée des chemins de routage pour éviter les serveurs/connexions défaillants.
 
-## How to use ℹ️
-- Create a virtual environment
-```bash
-python3 -m venv venv
-```
-- Activate the virtual environment
-```bash
-source venv/bin/activate
-```
-- Install the requirements
-```bash
-pip install -r requirements.txt
-```
-- Run the program
-```bash
-python3 main.py
-```
+### Flux opérationnel
+
+1. **Surveillance**: Les outils de surveillance identifient les pannes potentielles en temps réel.
+2. **Notification**: Un événement est déclenché lorsque la panne est confirmée.
+3. **Analyse**: Le système évalue les autres chemins disponibles.
+4. **Reroutage**: Les données sont redirigées vers le meilleur chemin alternatif disponible.
+
+## Risques et Mitigation
+
+- **Risque de faux positifs**: Les événements peuvent s'avérer être des failles temporaires non critiques. La réponse initiale doit permettre une réévaluation rapide.
+- **Complexité du reroutage**: Les algorithmes de routage doivent être optimisés pour éviter une surcharge de calcul.
