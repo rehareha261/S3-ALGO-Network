@@ -1,34 +1,24 @@
-# Overview 🔮
+# Système de Cache DNS Distribué
 
-Implementation of Dijkstra's algorithm with a network connection for retrieving the shortest path to a web server.
+## Objectif
+Implémenter un système de cache DNS distribué où les serveurs peuvent stocker temporairement les résolutions de domaines pour réduire les temps de requête et optimiser les chemins d'accès réseau.
 
+## Exigences
+1. **Cache DNS Distribué**:
+   - Les serveurs doivent stocker temporairement les informations DNS.
+   - Les caches doivent être synchronisés entre les serveurs pour assurer une mise à jour efficace.
 
-https://github.com/mendrika261/S3-ALGO-Network/assets/97053149/7b2a5d7c-924e-4afa-a16e-fa95ca48424c
+2. **Historique des Modifications**:
+   - Consigner toutes les actions telles que l'ajout/suppression de serveurs dans un fichier log avec un horodatage précis.
 
+## Conception de Système
+### Cache DNS
+- Utiliser des structures de données efficaces comme des dictionnaires pour stocker les résolutions.
+- Mettre en place des mécanismes pour l'expiration et la mise à jour des entrées DNS.
 
+### Distribution entre Serveurs
+- Implémenter des protocoles de synchronisation pour partager et mettre à jour les entrées DNS.
 
-## Functionality 🛠️
-- Draw graph of the network
-![graph.png](screenshoot/graph.png)
-- Find the shortest path from a server to a web server
-- Signaling malfunctioning connections
-- Add new connections to the network
-- Add a server
-
-## How to use ℹ️
-- Create a virtual environment
-```bash
-python3 -m venv venv
-```
-- Activate the virtual environment
-```bash
-source venv/bin/activate
-```
-- Install the requirements
-```bash
-pip install -r requirements.txt
-```
-- Run the program
-```bash
-python3 main.py
-```
+## Sécurité et Considérations de Performance
+- Assurer la sécurité des données échangées entre les serveurs cache.
+- Minimiser la latence en optimisant les algorithmes de recherche dans le cache.
