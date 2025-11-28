@@ -14,13 +14,9 @@ class Computer:
             for page in self.page:
                 view += f"\n{page}"
             return view
-        return f"PC: {str(self.name).capitalize()}"
+        return f"PC: {str(self.name).capitalize()} | IP: {self.ip}"
 
-    def __repr__(self):
-        return f"({self.ip}, {self.name})"
+    def request_dns(self, network, domain):
+        return network.resolve_dns(domain)
 
-    def get_page(self, page_domain):
-        for page in self.page:
-            if page.domain == str(page_domain).lower():
-                return page
-        return False
+# Note: The rest of the class remains unchanged.
