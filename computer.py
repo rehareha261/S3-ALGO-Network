@@ -6,21 +6,19 @@ class Computer:
         self.ip = valid_ip(ip)
         self.name = name
         self.computer_type = computer_type
-        self.page = []
+        self.pages = []
 
     def __str__(self):
         if self.computer_type and str(self.computer_type) == 'server':
             view = f"{self.ip}\n{self.name}"
-            for page in self.page:
+            for page in self.pages:
                 view += f"\n{page}"
             return view
-        return f"PC: {str(self.name).capitalize()}"
+        return f"PC: {str(self.name).capitalize()} IP: {self.ip}"
 
-    def __repr__(self):
-        return f"({self.ip}, {self.name})"
+    def add_page(self, page):
+        if str(self.computer_type) == 'server':
+            self.pages.append(page)
 
-    def get_page(self, page_domain):
-        for page in self.page:
-            if page.domain == str(page_domain).lower():
-                return page
-        return False
+    def count_pages(self):
+        return len(self.pages)
