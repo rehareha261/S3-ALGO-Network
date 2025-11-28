@@ -1,34 +1,31 @@
-# Overview 🔮
+# Système de Cache DNS Distribué
 
-Implementation of Dijkstra's algorithm with a network connection for retrieving the shortest path to a web server.
+## Objectif
+Le système de cache DNS distribué a pour but de réduire le temps de requête et d'optimiser les chemins d'accès à travers le stockage temporaire des résolutions de domaines. Cela permet d'améliorer l'efficacité du réseau et de diminuer la charge sur les DNS principaux.
 
+## Architecture
+Le système repose sur une architecture distribuée où chaque serveur peut agir comme un cache DNS. Voici les principaux composants :
 
-https://github.com/mendrika261/S3-ALGO-Network/assets/97053149/7b2a5d7c-924e-4afa-a16e-fa95ca48424c
+1. **Serveurs DNS Cache**:
+   - Chaque serveur peut stocker temporairement les résolutions de domaine.
+   - Ils communiquent entre eux pour partager des informations sur les résolutions fréquentes.
+   - Utilisation de structures de données efficaces pour le stockage et la récupération rapide.
 
+2. **Répartition de Charge**:
+   - Les requêtes sont réparties entre les serveurs DNS disponibles pour équilibrer la charge du réseau.
 
+3. **Propagation et Expiration des Données**:
+   - Les résolutions stockées ont une période de validité après laquelle elles sont automatiquement supprimées pour garantir la précision.
 
-## Functionality 🛠️
-- Draw graph of the network
-![graph.png](screenshoot/graph.png)
-- Find the shortest path from a server to a web server
-- Signaling malfunctioning connections
-- Add new connections to the network
-- Add a server
+## Comportement
+- Lorsqu'une résolution de domaine est demandée, le serveur consulte d'abord son cache local.
+- Si la résolution n'est pas trouvée ou a expiré, elle est demandée à un autre serveur ou à un DNS primaire.
 
-## How to use ℹ️
-- Create a virtual environment
-```bash
-python3 -m venv venv
-```
-- Activate the virtual environment
-```bash
-source venv/bin/activate
-```
-- Install the requirements
-```bash
-pip install -r requirements.txt
-```
-- Run the program
-```bash
-python3 main.py
-```
+## Dépendances
+Le système utilise `networkx` pour représenter le réseau des serveurs et gérer leurs connexions et interactions.
+
+## Tests
+Des tests unitaires, d'intégration, de charge et de stress sont mis en place pour s'assurer du bon fonctionnement du système sous différentes conditions.
+
+## À Venir
+Les prochaines étapes consistent à implémenter le système et à effectuer des tests exhaustifs pour assurer sa robustesse.
